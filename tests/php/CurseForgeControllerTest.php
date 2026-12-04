@@ -108,7 +108,7 @@ class CurseForgeControllerTest extends ClientApiIntegrationTestCase
             'api.curseforge.com/v1/mods/100/files/201' => Http::response(['data' => $this->packFile([
                 'id' => 201, 'fileName' => 'Pack-Server.zip', 'downloadUrl' => 'https://edge.forgecdn.net/files/0/201/Pack-Server.zip', 'fileLength' => 999,
             ])]),
-            'edge.forgecdn.net/*' => Http::response($zip),
+            'mediafilez.forgecdn.net/*' => Http::response($zip),
         ]);
         [$user, $server] = $this->generateTestAccount();
 
@@ -118,6 +118,8 @@ class CurseForgeControllerTest extends ClientApiIntegrationTestCase
             ->assertJsonPath('loader', ['type' => 'neoforge', 'version' => '21.1.77'])
             ->assertJsonPath('serverPack.fileName', 'Pack-Server.zip')
             ->assertJsonPath('serverPack.size', 999)
+            // Wings refuses redirects, so the edge.forgecdn.net 302 is skipped up front.
+            ->assertJsonPath('serverPack.url', 'https://mediafilez.forgecdn.net/files/0/201/Pack-Server.zip')
             ->assertJsonPath('mods', []);
     }
 
@@ -144,7 +146,7 @@ class CurseForgeControllerTest extends ClientApiIntegrationTestCase
                 ['id' => 2, 'name' => 'Blocked Mod', 'links' => ['websiteUrl' => 'https://cf/blocked']],
                 ['id' => 3, 'name' => 'Oculus', 'links' => ['websiteUrl' => 'https://cf/oculus']],
             ]]),
-            'edge.forgecdn.net/*' => Http::response($zip),
+            'mediafilez.forgecdn.net/*' => Http::response($zip),
         ]);
         [$user, $server] = $this->generateTestAccount();
 

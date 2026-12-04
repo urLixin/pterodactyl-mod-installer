@@ -177,8 +177,12 @@ class CurseForgeClient
 
     private function download(array $file): array
     {
+        $url = $file['downloadUrl'] ?? null;
+
         return [
-            'url' => $file['downloadUrl'] ?? null,
+            // edge.forgecdn.net answers 302 to mediafilez.forgecdn.net, and Wings refuses redirects.
+            // ponytail: fixed host swap; resolve the Location header instead if CurseForge moves its CDN again.
+            'url' => $url ? preg_replace('#^https://edge\.forgecdn\.net/#', 'https://mediafilez.forgecdn.net/', $url) : null,
             'fileName' => basename($file['fileName'] ?? 'file'),
             'size' => (int) ($file['fileLength'] ?? 0),
         ];
