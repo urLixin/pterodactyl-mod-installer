@@ -5,6 +5,7 @@
 #
 #   scripts/rig.sh up [version]     MySQL, panel (composer + migrate + seed), Wings node
 #   scripts/rig.sh build [version]  build the panel frontend (yarn) after install.sh changed it
+#   scripts/rig.sh check [version]  install into a fresh source tree, build it and lint the PHP (no DB)
 #   scripts/rig.sh art <args...>    php artisan inside the panel container
 #   scripts/rig.sh phpunit          run the add-on's PHP tests (tests/php) inside the panel
 #   scripts/rig.sh down             remove every mim-* container (keeps $WORK)
@@ -185,13 +186,23 @@ down() {
     say "removed mim-* containers (data kept in $WORK)"
 }
 
+check() {   # compile check for another panel version: no database, no Wings
+    source_tree
+    [ -d "$PANEL/.mod-installer" ] || bash "$REPO/install.sh" --panel "$PANEL" --no-build
+    build
+    docker run --rm -v "$PANEL:/app" -w /app --entrypoint sh "$PHP_IMAGE" -c \
+        'for f in routes/api-client.php $(grep "\.php$" .mod-installer/files.txt); do php -l "$f" >/dev/null || exit 1; done'
+    say "check $VERSION: installed, frontend built, PHP lints"
+}
+
 case "${1:-}" in
     up) db; panel; wings ;;   # not `a && b`: that turns off set -e inside the functions
     build) build ;;
+    check) check ;;
     serve) serve ;;
     wings) wings ;;
     art) shift; art "$@" ;;
     phpunit) phpunit ;;
     down) down ;;
-    *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+    *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
