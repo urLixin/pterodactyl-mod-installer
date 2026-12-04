@@ -46,7 +46,7 @@ export const pullAndWait = async (
     }
     const previousModified = previous?.modifiedAt?.getTime() ?? 0;
 
-    await pullFile(uuid, url, { directory, filename, foreground: false });
+    await pullFile(uuid, url, { directory, filename });
 
     const started = Date.now();
     let lastSize = -1;

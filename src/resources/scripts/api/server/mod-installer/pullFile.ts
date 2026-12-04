@@ -5,28 +5,31 @@ export interface PullFileOptions {
     directory?: string;
     /** Override the filename instead of inferring it from the URL. */
     filename?: string;
-    /** Use the Content-Disposition header to name the file. */
-    useHeader?: boolean;
-    /** Block until the download finishes rather than queueing it. */
-    foreground?: boolean;
 }
 
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 /**
- * Asks Wings to download a remote file straight onto the server.
+ * Asks Wings to download a remote file straight onto the server; the jar never
+ * passes through the browser. The download is queued, so this returns before it lands.
  *
- * This is what makes the plugin installer and version controller possible
- * without any backend work: the jar never passes through the browser.
+ * Goes through the add-on's own endpoint: the stock files/pull allows 5 pulls per
+ * 10 minutes per server, and a modpack needs one per mod. A 429 waits and retries.
  */
-export default (uuid: string, url: string, options: PullFileOptions = {}): Promise<void> => {
-    return new Promise((resolve, reject) => {
-        http.post(`/api/client/servers/${uuid}/files/pull`, {
-            url,
-            directory: options.directory ?? '/',
-            filename: options.filename,
-            use_header: options.useHeader ?? false,
-            foreground: options.foreground ?? true,
-        })
-            .then(() => resolve())
-            .catch(reject);
-    });
+export default async (uuid: string, url: string, options: PullFileOptions = {}): Promise<void> => {
+    const filename = options.filename ?? decodeURIComponent(new URL(url).pathname.split('/').pop() || 'file');
+    for (let attempt = 0; ; attempt++) {
+        try {
+            await http.post(`/api/client/servers/${uuid}/mod-installer/pull`, {
+                url,
+                directory: options.directory ?? '/',
+                filename,
+            });
+            return;
+        } catch (error: any) {
+            if (error?.response?.status !== 429 || attempt >= 10) throw error;
+            const retryAfter = Number(error.response.headers?.['retry-after']);
+            await wait((retryAfter > 0 ? retryAfter : 10) * 1000);
+        }
+    }
 };
