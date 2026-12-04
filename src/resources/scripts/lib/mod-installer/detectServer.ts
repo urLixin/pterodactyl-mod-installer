@@ -127,6 +127,18 @@ export const mcVersionFromJar = (filename: string): string | null => {
     return named ? parseMcVersion(named[1]) : null;
 };
 
+/**
+ * A jar name without its versions: fabric-api-0.116.17+1.21.1.jar -> fabric-api.
+ * Two jars with one stem are two versions of one mod.
+ * ponytail: filename heuristic; hash both against Modrinth if a mod renames itself between versions.
+ */
+export const jarStem = (filename: string): string =>
+    filename
+        .toLowerCase()
+        .replace(/\.disabled$/, '')
+        .replace(/\.jar$/, '')
+        .split(/[-_+](?=v?\d|mc\d)/)[0];
+
 /** 1.21.4 -> 1.21, 26.1.2 -> 26.1. Used to fall back to a compatible sibling. */
 export const versionFamily = (version: string): string => {
     const parts = version.split('.');

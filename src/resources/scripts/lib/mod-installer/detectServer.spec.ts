@@ -1,6 +1,7 @@
 import {
     detectFromInvocation,
     detectFromRoot,
+    jarStem,
     mcFromNeoforge,
     mcVersionFromJar,
     parseMcVersion,
@@ -119,6 +120,24 @@ describe('@/lib/mod-installer/detectServer.ts', function () {
             expect(supportsPlugins('neoforge')).toBe(false);
             expect(supportsMods(null)).toBe(false);
             expect(supportsPlugins(null)).toBe(false);
+        });
+    });
+
+    describe('jarStem()', function () {
+        // Two versions of one mod share a stem; installing both crashes Fabric with a duplicate mod id.
+        it.each([
+            ['fabric-api-0.116.17+1.21.1.jar', 'fabric-api-0.116.19+1.21.1.jar'],
+            ['lithium-fabric-0.15.4+mc1.21.1.jar', 'lithium-fabric-mc1.21.1-0.15.0.jar'],
+            ['Balm-fabric-1.21.1-21.0.68.jar', 'balm-fabric-1.21.1-21.0.70.jar.disabled'],
+            ['multiverse-core-5.8.2.jar', 'multiverse-core-5.9.0.jar'],
+        ])('%s and %s are the same mod', function (a, b) {
+            expect(jarStem(a)).toBe(jarStem(b));
+        });
+
+        it('keeps different mods apart', function () {
+            expect(jarStem('multiverse-core-5.8.2.jar')).not.toBe(jarStem('multiverse-inventories-5.3.6.jar'));
+            expect(jarStem('fabric-api-0.116.17+1.21.1.jar')).toBe('fabric-api');
+            expect(jarStem('3dskinlayers-fabric-1.7.jar')).toBe('3dskinlayers-fabric');
         });
     });
 });

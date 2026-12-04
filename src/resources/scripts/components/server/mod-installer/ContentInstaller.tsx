@@ -37,7 +37,7 @@ import {
     ResolvedDependency,
     VersionChoice,
 } from '@/lib/mod-installer/modrinth';
-import { LoaderId, LOADER_LABELS } from '@/lib/mod-installer/detectServer';
+import { jarStem, LoaderId, LOADER_LABELS } from '@/lib/mod-installer/detectServer';
 import useServerDetection from '@/lib/mod-installer/useServerDetection';
 import { bytesToString } from '@/lib/formatters';
 import {
@@ -327,10 +327,7 @@ export default ({ config, header }: { config: InstallerConfig; header?: React.Re
         runSearch();
     }, [detecting, loader, gameVersion]);
 
-    const installedNames = useMemo(
-        () => new Set((installed ?? []).map((f) => f.name.replace(/\.disabled$/, '').toLowerCase())),
-        [installed]
-    );
+    const installedNames = useMemo(() => new Set((installed ?? []).map((f) => jarStem(f.name))), [installed]);
 
     /** Builds the install plan: best build for this server, plus what it needs. */
     const openInstall = async (project: ModrinthProject) => {
@@ -389,7 +386,7 @@ export default ({ config, header }: { config: InstallerConfig; header?: React.Re
         // the next restart, and the restart is the user's next action.
         const queue = [
             ...plan.dependencies
-                .filter((d) => !installedNames.has(d.file.filename.toLowerCase()))
+                .filter((d) => !installedNames.has(jarStem(d.file.filename)))
                 .map((d) => ({ label: d.project.title, url: d.file.url, filename: d.file.filename })),
             { label: plan.project.title, url: file.url, filename: file.filename },
         ];
@@ -663,7 +660,7 @@ export default ({ config, header }: { config: InstallerConfig; header?: React.Re
                                             <span className={'truncate'}>
                                                 {d.project.title} {d.version.version_number}
                                             </span>
-                                            {installedNames.has(d.file.filename.toLowerCase()) && (
+                                            {installedNames.has(jarStem(d.file.filename)) && (
                                                 <span className={'shrink-0 text-[11px] text-gray-400'}>
                                                     already installed
                                                 </span>
