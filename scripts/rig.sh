@@ -5,7 +5,7 @@
 #
 #   scripts/rig.sh up [version]     MySQL, panel (composer + migrate + seed), Wings node
 #   scripts/rig.sh build [version]  build the panel frontend (yarn) after install.sh changed it
-#   scripts/rig.sh check [version]  install into a fresh source tree, build it and lint the PHP (no DB)
+#   scripts/rig.sh check [version]  install into a fresh source tree, build, tsc/eslint/jest, PHP lint (no DB)
 #   scripts/rig.sh art <args...>    php artisan inside the panel container
 #   scripts/rig.sh phpunit          run the add-on's PHP tests (tests/php) inside the panel
 #   scripts/rig.sh down             remove every mim-* container (keeps $WORK)
@@ -190,9 +190,12 @@ check() {   # compile check for another panel version: no database, no Wings
     source_tree
     [ -d "$PANEL/.mod-installer" ] || bash "$REPO/install.sh" --panel "$PANEL" --no-build
     build
-    docker run --rm -v "$PANEL:/app" -w /app --entrypoint sh "$PHP_IMAGE" -c \
+    docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PANEL:/app" -w /app "$NODE_IMAGE" sh -c \
+        'npx tsc --noEmit && npx eslint resources/scripts/*/mod-installer resources/scripts/*/*/mod-installer \
+         && npx jest resources/scripts/lib/mod-installer'
+    docker run --rm -v "$PANEL:/app" -w /app --entrypoint sh "${CHECK_PHP_IMAGE:-php:8.3-cli}" -c \
         'for f in routes/api-client.php $(grep "\.php$" .mod-installer/files.txt); do php -l "$f" >/dev/null || exit 1; done'
-    say "check $VERSION: installed, frontend built, PHP lints"
+    say "check $VERSION: installed, built, tsc + eslint + jest pass, PHP lints"
 }
 
 case "${1:-}" in
