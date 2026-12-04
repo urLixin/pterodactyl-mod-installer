@@ -73,6 +73,10 @@ panel() {
         -w /var/www/pterodactyl --entrypoint sleep "$PHP_IMAGE" infinity >/dev/null
     docker exec -u "$(id -u):$(id -g)" -e HOME=/tmp -e COMPOSER_HOME=/tmp/composer -w /var/www/pterodactyl mim-panel \
         composer install --no-interaction --no-progress --quiet --no-dev --optimize-autoloader
+    # The PHP image has no mysql client, so Laravel cannot load the schema dump itself.
+    if ! docker exec mim-mysql mysql -uroot -p"$(secret)" panel -e 'select 1 from migrations limit 1' >/dev/null 2>&1; then
+        docker exec -i mim-mysql mysql -uroot -p"$(secret)" panel < "$PANEL/database/schema/mysql-schema.sql" 2>/dev/null
+    fi
     art migrate --force --seed >/dev/null
     serve
     say "panel $VERSION on http://127.0.0.1:$PANEL_PORT ($PANEL)"
@@ -85,6 +89,7 @@ serve() {
 
 build() {
     source_tree
+    mkdir -p "$WORK/yarn-cache"   # before Docker mounts it, or Docker creates it as root
     docker run --rm --network host -u "$(id -u):$(id -g)" -e HOME=/tmp -e YARN_CACHE_FOLDER=/tmp/yarn \
         -v "$PANEL:/app" -v "$WORK/yarn-cache:/tmp/yarn" -w /app "$NODE_IMAGE" \
         sh -c 'yarn install --frozen-lockfile --silent --network-timeout 600000 && yarn run build:production' \
@@ -158,7 +163,7 @@ down() {
 }
 
 case "${1:-}" in
-    up) db && panel && wings ;;
+    up) db; panel; wings ;;   # not `a && b`: that turns off set -e inside the functions
     build) build ;;
     serve) serve ;;
     wings) wings ;;
