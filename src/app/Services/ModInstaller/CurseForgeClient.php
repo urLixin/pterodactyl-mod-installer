@@ -2,7 +2,6 @@
 
 namespace Pterodactyl\Services\ModInstaller;
 
-use ZipArchive;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
@@ -151,7 +150,7 @@ class CurseForgeClient
         $tmp = tempnam(sys_get_temp_dir(), 'mim');
         try {
             Http::timeout(120)->withOptions(['sink' => $tmp])->get($dl['url'])->throw();
-            $zip = new ZipArchive();
+            $zip = new \ZipArchive();
             if ($zip->open($tmp) !== true || ($json = $zip->getFromName('manifest.json')) === false) {
                 throw new HttpException(422, 'This modpack file has no manifest.json.');
             }
