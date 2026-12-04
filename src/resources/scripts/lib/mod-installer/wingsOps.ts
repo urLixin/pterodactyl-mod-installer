@@ -31,7 +31,8 @@ export const loaderUrl = async (type: LoaderType, version: string, mc: string): 
 
 /** FileOps backed by the stock Wings file endpoints of one server. */
 export default (uuid: string): FileOps => ({
-    list: async (dir) => (await loadDirectory(uuid, abs(dir))).map((f) => ({ name: f.name, size: f.size, isFile: f.isFile })),
+    list: async (dir) =>
+        (await loadDirectory(uuid, abs(dir))).map((f) => ({ name: f.name, size: f.size, isFile: f.isFile })),
     pull: (url, dir, filename) => pullFile(uuid, url, { directory: abs(dir), filename, foreground: false }),
     decompress: (dir, file) => decompressFiles(uuid, abs(dir), file),
     rename: (root, moves) => renameFiles(uuid, abs(root), moves),

@@ -19,7 +19,15 @@ import {
 import { installModpack, javaFor, javaFromImage, Result } from '@/lib/mod-installer/modpack';
 import wingsOps from '@/lib/mod-installer/wingsOps';
 import { formatDownloads } from '@/lib/mod-installer/modrinth';
-import { Check, Download, ExternalLink, Loader2, Package, Search, TriangleAlert } from '@/components/server/mod-installer/icons';
+import {
+    Check,
+    Download,
+    ExternalLink,
+    Loader2,
+    Package,
+    Search,
+    TriangleAlert,
+} from '@/components/server/mod-installer/icons';
 
 const FLASH = 'server:modpacks';
 const LOADERS: Record<string, string> = { forge: 'Forge', neoforge: 'NeoForge', fabric: 'Fabric', quilt: 'Quilt' };
@@ -34,16 +42,24 @@ const Warning = ({ children }: { children: React.ReactNode }) => (
 const NotConfigured = () => (
     <div className={'rounded-2xl border-2 border-dashed border-gray-700 p-6 text-sm text-gray-300'}>
         <p className={'font-bold text-white'}>CurseForge is not set up on this panel yet.</p>
-        <p className={'mt-2'}>An administrator needs a free API key from console.curseforge.com, then on the panel host:</p>
+        <p className={'mt-2'}>
+            An administrator needs a free API key from console.curseforge.com, then on the panel host:
+        </p>
         <pre className={'mt-3 overflow-x-auto rounded-lg bg-gray-900 p-3 text-xs text-gray-200'}>
-            {'echo "CURSEFORGE_API_KEY=your-key" >> /var/www/pterodactyl/.env\ncd /var/www/pterodactyl && php artisan config:clear'}
+            {
+                'echo "CURSEFORGE_API_KEY=your-key" >> /var/www/pterodactyl/.env\ncd /var/www/pterodactyl && php artisan config:clear'
+            }
         </pre>
         <p className={'mt-3 text-xs text-gray-400'}>The key stays on the panel; browsers never see it.</p>
     </div>
 );
 
 const PackCard = ({ pack, onInstall }: { pack: Modpack; onInstall: (p: Modpack) => void }) => (
-    <div className={'flex gap-3 rounded-2xl border-2 border-gray-700 bg-gray-900 p-4 transition-colors hover:border-gray-600'}>
+    <div
+        className={
+            'flex gap-3 rounded-2xl border-2 border-gray-700 bg-gray-900 p-4 transition-colors hover:border-gray-600'
+        }
+    >
         <span className={'flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/10'}>
             {pack.logo ? (
                 <img src={pack.logo} alt={''} className={'h-full w-full object-cover'} />
@@ -263,7 +279,9 @@ export default () => {
                             <div className={'rounded-xl bg-gray-900 p-4 text-sm text-gray-200'}>
                                 <p>
                                     <span className={'font-bold text-white'}>
-                                        {plan.loader ? `${LOADERS[plan.loader.type]} ${plan.loader.version}` : 'Unknown loader'}
+                                        {plan.loader
+                                            ? `${LOADERS[plan.loader.type]} ${plan.loader.version}`
+                                            : 'Unknown loader'}
                                     </span>
                                     {plan.minecraft ? ` · Minecraft ${plan.minecraft}` : ''}
                                 </p>
@@ -277,14 +295,18 @@ export default () => {
 
                             {needJava && haveJava && needJava !== haveJava && (
                                 <Warning>
-                                    This pack needs Java {needJava}; the server uses Java {haveJava}. Change the Docker image on
-                                    the <Link to={`/server/${id}/startup`} className={'underline'}>Startup</Link> page.
+                                    This pack needs Java {needJava}; the server uses Java {haveJava}. Change the Docker
+                                    image on the{' '}
+                                    <Link to={`/server/${id}/startup`} className={'underline'}>
+                                        Startup
+                                    </Link>{' '}
+                                    page.
                                 </Warning>
                             )}
                             {plan.blocked.length > 0 && (
                                 <Warning>
-                                    {plan.blocked.length} mod(s) do not allow downloads by other apps and must be uploaded to
-                                    /mods by hand: {plan.blocked.map((b) => b.name).join(', ')}.
+                                    {plan.blocked.length} mod(s) do not allow downloads by other apps and must be
+                                    uploaded to /mods by hand: {plan.blocked.map((b) => b.name).join(', ')}.
                                 </Warning>
                             )}
                             {!offline && !result && (
@@ -306,15 +328,20 @@ export default () => {
                                         onChange={(e) => setWipe(e.target.checked)}
                                     />
                                     <span>
-                                        Remove the current mods, config and libraries first (recommended). Worlds are kept.
-                                        Make a <Link to={`/server/${id}/backups`} className={'underline'}>backup</Link> first if
-                                        you want to go back.
+                                        Remove the current mods, config and libraries first (recommended). Worlds are
+                                        kept. Make a{' '}
+                                        <Link to={`/server/${id}/backups`} className={'underline'}>
+                                            backup
+                                        </Link>{' '}
+                                        first if you want to go back.
                                     </span>
                                 </label>
                             )}
 
                             {log.length > 0 && (
-                                <div className={'max-h-60 overflow-y-auto rounded-xl bg-gray-900 p-3 font-mono text-xs'}>
+                                <div
+                                    className={'max-h-60 overflow-y-auto rounded-xl bg-gray-900 p-3 font-mono text-xs'}
+                                >
                                     {log.map((line, i) => (
                                         <p
                                             key={i}
@@ -331,8 +358,9 @@ export default () => {
                             {result && (
                                 <div className={'space-y-2'}>
                                     <p className={'flex items-center gap-2 text-sm text-green-400'}>
-                                        <Check size={14} /> Installed {target?.name} ({result.mods} mods). Start the server from
-                                        the console; the first start takes longer while the loader sets itself up.
+                                        <Check size={14} /> Installed {target?.name} ({result.mods} mods). Start the
+                                        server from the console; the first start takes longer while the loader sets
+                                        itself up.
                                     </p>
                                     {result.warnings.map((w) => (
                                         <Warning key={w}>{w}</Warning>

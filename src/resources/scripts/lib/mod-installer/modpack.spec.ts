@@ -65,7 +65,9 @@ class FakeServer implements FileOps {
         const d = this.norm(dir);
         for (const n of names) {
             const target = d ? `${d}/${n}` : n;
-            [...this.files.keys()].filter((p) => p === target || p.startsWith(target + '/')).forEach((p) => this.files.delete(p));
+            [...this.files.keys()]
+                .filter((p) => p === target || p.startsWith(target + '/'))
+                .forEach((p) => this.files.delete(p));
         }
     }
     async mkdir(root: string, name: string) {
@@ -74,7 +76,7 @@ class FakeServer implements FileOps {
     async installLoader(loader: { type: string; version: string }, mc: string, jar: string) {
         this.loader = `${loader.type}-${loader.version}@${mc}->${jar}`;
     }
-    async sleep() {}
+    sleep = () => Promise.resolve();
     paths = () => [...this.files.keys()].sort();
 }
 
@@ -111,7 +113,12 @@ describe('@/lib/mod-installer/modpack.ts', function () {
     });
 
     it('merges folders and replaces files that exist on both sides', async function () {
-        const s = new FakeServer({ 'config/a.toml': 1, 'config/keep.toml': 2, 'src/config/a.toml': 9, 'src/eula.txt': 3 });
+        const s = new FakeServer({
+            'config/a.toml': 1,
+            'config/keep.toml': 2,
+            'src/config/a.toml': 9,
+            'src/eula.txt': 3,
+        });
         await mergeInto(s, 'src', '/');
         expect(s.files.get('config/a.toml')).toBe(9);
         expect(s.files.get('config/keep.toml')).toBe(2);
@@ -130,7 +137,11 @@ describe('@/lib/mod-installer/modpack.ts', function () {
 
     it('installs a server pack: download, extract, flatten, loader', async function () {
         const s = new FakeServer({ 'server.properties': 1, 'mods/old.jar': 1 });
-        s.archives.set(SERVER_PACK_ZIP, { 'ATM-Server/mods/a.jar': 5, 'ATM-Server/mods/b.jar': 6, 'ATM-Server/startserver.sh': 1 });
+        s.archives.set(SERVER_PACK_ZIP, {
+            'ATM-Server/mods/a.jar': 5,
+            'ATM-Server/mods/b.jar': 6,
+            'ATM-Server/startserver.sh': 1,
+        });
         const result = await installModpack(
             plan({ serverPack: { url: url('server.zip', 100), fileName: 'server.zip', size: 100 } }),
             s,
@@ -143,7 +154,11 @@ describe('@/lib/mod-installer/modpack.ts', function () {
 
     it('builds from the manifest: overrides, every allowed mod, blocked ones reported', async function () {
         const s = new FakeServer({ 'server.properties': 1 });
-        s.archives.set(`${TEMP_DIR}/pack.zip`, { 'manifest.json': 1, 'overrides/config/jei.toml': 4, 'overrides/kubejs/x.js': 2 });
+        s.archives.set(`${TEMP_DIR}/pack.zip`, {
+            'manifest.json': 1,
+            'overrides/config/jei.toml': 4,
+            'overrides/kubejs/x.js': 2,
+        });
         const result = await installModpack(
             plan({
                 mods: [
@@ -166,13 +181,22 @@ describe('@/lib/mod-installer/modpack.ts', function () {
             'mods/jei.jar',
             'server.properties',
         ]);
-        expect(s.pulls.map((p) => `${p.dir}/${p.filename}`)).toEqual([`${TEMP_DIR}/pack.zip`, 'mods/jei.jar', 'mods/create.jar']);
+        expect(s.pulls.map((p) => `${p.dir}/${p.filename}`)).toEqual([
+            `${TEMP_DIR}/pack.zip`,
+            'mods/jei.jar',
+            'mods/create.jar',
+        ]);
         expect(result.warnings.join(' ')).toMatch(/1 mod\(s\) are not allowed/);
         expect(result.warnings.join(' ')).toMatch(/1 client-only/);
     });
 
     it('wipes only the pack folders it knows, never the world', async function () {
-        const s = new FakeServer({ 'world/level.dat': 1, 'mods/old.jar': 1, 'config/old.toml': 1, 'server.properties': 1 });
+        const s = new FakeServer({
+            'world/level.dat': 1,
+            'mods/old.jar': 1,
+            'config/old.toml': 1,
+            'server.properties': 1,
+        });
         await installModpack(plan({ mods: [] }), s, { ...options, wipe: true });
         expect(s.paths()).toEqual(['mods', 'server.properties', 'world', 'world/level.dat']);
     });

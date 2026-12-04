@@ -9,7 +9,13 @@ import createDirectory from '@/api/server/files/createDirectory';
 import { pullAndWait } from '@/lib/mod-installer/installJar';
 import { primaryFile } from '@/lib/mod-installer/modrinth';
 import { LoaderId } from '@/lib/mod-installer/detectServer';
-import { checkForUpdates, CheckResult, loadCachedResult, saveCachedResult, UpdateInfo } from '@/lib/mod-installer/updates';
+import {
+    checkForUpdates,
+    CheckResult,
+    loadCachedResult,
+    saveCachedResult,
+    UpdateInfo,
+} from '@/lib/mod-installer/updates';
 
 const BACKUP_DIR = '.gh-backup';
 

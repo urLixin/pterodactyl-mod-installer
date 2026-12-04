@@ -40,7 +40,12 @@ import {
 import { LoaderId, LOADER_LABELS } from '@/lib/mod-installer/detectServer';
 import useServerDetection from '@/lib/mod-installer/useServerDetection';
 import { bytesToString } from '@/lib/formatters';
-import { UpdateAction, UpdateBar, useUpdateChecker, UpdateChecker } from '@/components/server/mod-installer/UpdateChecker';
+import {
+    UpdateAction,
+    UpdateBar,
+    useUpdateChecker,
+    UpdateChecker,
+} from '@/components/server/mod-installer/UpdateChecker';
 
 export interface InstallerConfig {
     /** Modrinth's URL segment for this content type, used for the outbound link. */

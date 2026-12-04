@@ -58,8 +58,11 @@ export const searchModpacks = async (
     version: string | null,
     page = 0
 ): Promise<{ items: Modpack[]; total: number }> =>
-    (await http.get(`${base(uuid)}/modpacks`, { params: { q: query || undefined, version: version || undefined, page } }))
-        .data;
+    (
+        await http.get(`${base(uuid)}/modpacks`, {
+            params: { q: query || undefined, version: version || undefined, page },
+        })
+    ).data;
 
 export const getModpackFiles = async (uuid: string, pack: number): Promise<ModpackFile[]> =>
     (await http.get(`${base(uuid)}/modpacks/${pack}/files`)).data.data;

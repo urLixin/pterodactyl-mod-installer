@@ -95,7 +95,10 @@ export const waitStable = async (ops: FileOps, dir: string, timeoutMs: number): 
     let same = 0;
     while (Date.now() - started < timeoutMs) {
         const entries = await ops.list(dir).catch(() => [] as Entry[]);
-        const sig = entries.map((e) => `${e.name}:${e.size}`).sort().join('|');
+        const sig = entries
+            .map((e) => `${e.name}:${e.size}`)
+            .sort()
+            .join('|');
         same = sig === last ? same + 1 : 0;
         if (same >= 2) return entries;
         last = sig;
