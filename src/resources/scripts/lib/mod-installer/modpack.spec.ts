@@ -207,4 +207,12 @@ describe('@/lib/mod-installer/modpack.ts', function () {
         expect(s.loader).toBeNull();
         expect(result.warnings.join(' ')).toMatch(/Quilt/);
     });
+
+    it('gives up when a queued download never shows up, instead of polling for half an hour', async function () {
+        // Wings accepts the pull, then fails it in the background (a 302, a 403): no file ever lands.
+        const s = new FakeServer();
+        s.pull = async () => undefined;
+        const serverPack = { url: url('server.zip', 100), fileName: 'server.zip', size: 100 };
+        await expect(installModpack(plan({ serverPack }), s, options)).rejects.toThrow(/stopped/);
+    });
 });

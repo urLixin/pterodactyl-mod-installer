@@ -67,7 +67,17 @@ export const waitForFiles = async (
 ): Promise<void> => {
     const started = Date.now();
     let last = new Map<string, number>();
+    // Wings queues a pull and fails it in the background (a redirect, a 403), so a file that
+    // never shows up is the only sign. A pull that runs writes in place, so bytes keep moving.
+    const STALL_POLLS = 60; // 2 minutes of 2 second polls
+    let stalled = 0;
+    let lastBytes = -1;
     while (Date.now() - started < timeoutMs) {
+        if (++stalled > STALL_POLLS) {
+            throw new Error(
+                `Downloads into ${dir} stopped for 2 minutes. Wings probably refused a file; check the Wings log.`
+            );
+        }
         await ops.sleep(2000);
         let entries: Entry[];
         try {
@@ -76,6 +86,11 @@ export const waitForFiles = async (
             continue;
         }
         const sizes = new Map(entries.filter((e) => e.isFile).map((e) => [e.name, e.size]));
+        const bytes = expected.reduce((sum, f) => sum + (sizes.get(f.fileName) ?? -1), 0);
+        if (bytes !== lastBytes) {
+            lastBytes = bytes;
+            stalled = 0;
+        }
         const done = expected.filter((f) => {
             const size = sizes.get(f.fileName);
             if (size === undefined) return false;
