@@ -229,7 +229,7 @@ const BrowseCard = ({
     </div>
 );
 
-export default ({ config }: { config: InstallerConfig }) => {
+export default ({ config, header }: { config: InstallerConfig; header?: React.ReactNode }) => {
     const uuid = ServerContext.useStoreState((state) => state.server.data!.uuid);
     const { clearFlashes, clearAndAddHttpError } = useFlash();
     const { detection, loading: detecting, refresh: redetect } = useServerDetection();
@@ -424,6 +424,7 @@ export default ({ config }: { config: InstallerConfig }) => {
 
     return (
         <ServerContentBlock title={config.title} showFlashKey={config.flashKey}>
+            {header}
             <div className={'mb-5 flex flex-wrap items-end justify-between gap-4'}>
                 <div>
                     <h1 className={'font-header text-2xl font-bold text-white'}>{config.title}</h1>
