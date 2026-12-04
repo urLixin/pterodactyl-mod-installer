@@ -47,7 +47,8 @@ const NotConfigured = () => (
         </p>
         <pre className={'mt-3 overflow-x-auto rounded-lg bg-gray-900 p-3 text-xs text-gray-200'}>
             {
-                'echo "CURSEFORGE_API_KEY=your-key" >> /var/www/pterodactyl/.env\ncd /var/www/pterodactyl && php artisan config:clear'
+                // Single quotes: CurseForge keys start with $2a$10$, which double quotes would expand.
+                "echo 'CURSEFORGE_API_KEY=your-key' >> /var/www/pterodactyl/.env\ncd /var/www/pterodactyl && php artisan config:clear"
             }
         </pre>
         <p className={'mt-3 text-xs text-gray-400'}>The key stays on the panel; browsers never see it.</p>
