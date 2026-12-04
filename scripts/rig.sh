@@ -67,6 +67,10 @@ panel() {
             "RECAPTCHA_ENABLED=false" "HASHIDS_SALT=mimrig$RANDOM" "HASHIDS_LENGTH=8" > "$PANEL/.env"
         chmod 600 "$PANEL/.env"
     }
+    # Optional CurseForge key for the Modpacks tab: one line in $WORK/curseforge.key.
+    if [ -f "$WORK/curseforge.key" ] && ! grep -q '^CURSEFORGE_API_KEY=' "$PANEL/.env"; then
+        printf 'CURSEFORGE_API_KEY=%s\n' "$(tr -d '[:space:]' < "$WORK/curseforge.key")" >> "$PANEL/.env"
+    fi
     docker rm -f mim-panel >/dev/null 2>&1 || true
     docker run -d --name mim-panel --network host -u "$(id -u):$(id -g)" -e HOME=/tmp -e COMPOSER_HOME=/tmp/composer \
         -e PHP_CLI_SERVER_WORKERS=6 -v "$PANEL:/var/www/pterodactyl" -v "$REPO:/opt/mod-installer:ro" \
