@@ -173,7 +173,7 @@ phpunit() {
     sed -e 's/^APP_ENV=.*/APP_ENV=testing/' -e 's/^DB_DATABASE=.*/DB_DATABASE=panel_test/' -e '/^CURSEFORGE_API_KEY=/d' \
         "$PANEL/.env" > "$PANEL/.env.testing"
     chmod 600 "$PANEL/.env.testing"
-    art migrate --force --env=testing >/dev/null
+    art migrate --force --seed --env=testing >/dev/null
     local dest=$PANEL/tests/Integration/Api/Client/Server/ModInstaller
     mkdir -p "$dest" && cp "$REPO"/tests/php/*.php "$dest/"
     docker exec -u "$(id -u):$(id -g)" -e HOME=/tmp -e SKIP_MIGRATIONS=1 -w /var/www/pterodactyl mim-panel \
