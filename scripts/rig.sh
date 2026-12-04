@@ -6,6 +6,7 @@
 #   scripts/rig.sh up [version]     MySQL, panel (composer + migrate + seed), Wings node
 #   scripts/rig.sh build [version]  build the panel frontend (yarn) after install.sh changed it
 #   scripts/rig.sh art <args...>    php artisan inside the panel container
+#   scripts/rig.sh phpunit          run the add-on's PHP tests (tests/php) inside the panel
 #   scripts/rig.sh down             remove every mim-* container (keeps $WORK)
 #
 # Needs: Docker. Downloads the Pterodactyl source for the version on first use.
@@ -161,6 +162,24 @@ YML
     say "wings on 127.0.0.1:$WINGS_PORT ($w)"
 }
 
+phpunit() {
+    # Dev dependencies, a separate test database, then the add-on's own PHP tests.
+    docker exec -u "$(id -u):$(id -g)" -e HOME=/tmp -e COMPOSER_HOME=/tmp/composer -w /var/www/pterodactyl mim-panel \
+        composer install --no-interaction --no-progress --quiet
+    docker exec mim-mysql mysql -uroot -p"$(secret)" -e 'CREATE DATABASE IF NOT EXISTS panel_test' 2>/dev/null
+    if ! docker exec mim-mysql mysql -uroot -p"$(secret)" panel_test -e 'select 1 from migrations limit 1' >/dev/null 2>&1; then
+        docker exec -i mim-mysql mysql -uroot -p"$(secret)" panel_test < "$PANEL/database/schema/mysql-schema.sql" 2>/dev/null
+    fi
+    sed -e 's/^APP_ENV=.*/APP_ENV=testing/' -e 's/^DB_DATABASE=.*/DB_DATABASE=panel_test/' -e '/^CURSEFORGE_API_KEY=/d' \
+        "$PANEL/.env" > "$PANEL/.env.testing"
+    chmod 600 "$PANEL/.env.testing"
+    art migrate --force --env=testing >/dev/null
+    local dest=$PANEL/tests/Integration/Api/Client/Server/ModInstaller
+    mkdir -p "$dest" && cp "$REPO"/tests/php/*.php "$dest/"
+    docker exec -u "$(id -u):$(id -g)" -e HOME=/tmp -e SKIP_MIGRATIONS=1 -w /var/www/pterodactyl mim-panel \
+        php vendor/bin/phpunit --testdox tests/Integration/Api/Client/Server/ModInstaller
+}
+
 down() {
     docker ps -a --format '{{.Names}}' | grep '^mim-' | xargs -r docker rm -f >/dev/null
     say "removed mim-* containers (data kept in $WORK)"
@@ -172,6 +191,7 @@ case "${1:-}" in
     serve) serve ;;
     wings) wings ;;
     art) shift; art "$@" ;;
+    phpunit) phpunit ;;
     down) down ;;
     *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
