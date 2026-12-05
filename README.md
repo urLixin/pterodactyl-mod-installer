@@ -1,6 +1,23 @@
-# Pterodactyl Mod Installer
+<h1 align="center">Pterodactyl Mod Installer</h1>
 
-Plugins, mods and modpacks for Minecraft servers, installed from the Pterodactyl client area.
+<p align="center">
+  <b>Plugins, mods and modpacks for Minecraft servers, installed from the Pterodactyl client area.</b><br>
+  Search Modrinth and CurseForge, click install, and Wings downloads the files straight onto the server.
+</p>
+
+<p align="center">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg">
+  <img alt="CI" src="https://img.shields.io/badge/CI-jest%20%2B%20phpunit-brightgreen">
+  <img alt="Pterodactyl 1.12+" src="https://img.shields.io/badge/Pterodactyl-1.12%2B-0e4688">
+  <img alt="Modrinth and CurseForge" src="https://img.shields.io/badge/sources-Modrinth%20%7C%20CurseForge-62b47a">
+  <img alt="Stock theme" src="https://img.shields.io/badge/theme-stock-lightgrey">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/plugins-browse.png" alt="Plugin browser in the Pterodactyl client area" width="860">
+</p>
+
+## What it does
 
 - **Plugins**: browse [Modrinth](https://modrinth.com) and install Paper, Purpur, Spigot, Bukkit, Folia, Velocity, Waterfall and BungeeCord plugins, with their required dependencies.
 - **Mods**: Fabric, Forge, NeoForge and Quilt mods from Modrinth. Client-only mods are hidden.
