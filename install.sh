@@ -51,7 +51,7 @@ finish() {
 }
 
 install() {
-    [ -d "$STATE" ] && die "already installed (found $STATE); run --uninstall first to reinstall"
+    [ -d "$STATE" ] && die "already installed (found $STATE); run --uninstall first to reinstall (also after a panel update)"
     command -v yarn >/dev/null 2>&1 || [ "$BUILD" = 0 ] || die "yarn not found; install Node.js and yarn, or pass --no-build"
 
     local f
@@ -126,11 +126,45 @@ install() {
         || say "optional: add CURSEFORGE_API_KEY=<key> to $PANEL/.env for the Modpacks tab (README: 'CurseForge API key')"
 }
 
+# Prints the panel's copy of $1 without our lines. Working on the current file, not the backup,
+# keeps what a panel update or another add-on changed in it since the install.
+unpatched() {
+    awk -v mark="$MARK" '
+        { lines[NR] = $0 }
+        END {
+            for (i = 1; i <= NR; i++) {
+                # A page is six lines: "{", the marked path, permission, name, component, "},".
+                if (lines[i] == "        {" && index(lines[i + 1], "path:") && index(lines[i + 1], mark) \
+                    && index(lines[i + 4], "component: ModInstaller") && lines[i + 5] == "        },") { i += 5; continue }
+                if (!index(lines[i], mark)) print lines[i]
+            }
+        }
+    ' "$PANEL/$1"
+}
+
+# Puts $1 back using the text in $2; the backup itself when nothing else changed, so it is byte for byte.
+restore() {
+    if [ "$(cat "$2")" = "$(cat "$STATE/backup/$1")" ]; then
+        cp -p "$STATE/backup/$1" "$PANEL/$1"
+    else
+        cat "$2" > "$PANEL/$1"   # keeps the file's owner and mode
+        say "$1 changed since the install: removed only the add-on's lines"
+    fi
+}
+
 uninstall() {
     [ -d "$STATE" ] || die "not installed (no $STATE)"
-    local f
-    cp -p "$STATE/backup/$API" "$PANEL/$API"
-    cp -p "$STATE/backup/$ROUTES" "$PANEL/$ROUTES"
+    local f tmp
+    tmp=$(mktemp -d)
+    unpatched "$API" > "$tmp/api"
+    unpatched "$ROUTES" > "$tmp/routes"
+    if grep -qE 'mod-installer|ModInstaller' "$tmp/api" "$tmp/routes"; then
+        rm -rf "$tmp"
+        die "$API or $ROUTES still uses the add-on outside the '$MARK' lines; remove that by hand first. Nothing was removed"
+    fi
+    restore "$API" "$tmp/api"
+    restore "$ROUTES" "$tmp/routes"
+    rm -rf "$tmp"
     while read -r f; do
         rm -f "$PANEL/$f"
         # Remove the folders we created, only when empty.
@@ -139,7 +173,7 @@ uninstall() {
     done < "$STATE/files.txt"
     rm -rf "$STATE"
     finish
-    say "removed; $API and $ROUTES are back to what they were before install."
+    say "removed; $API and $ROUTES no longer load the add-on."
 }
 
 "$ACTION"

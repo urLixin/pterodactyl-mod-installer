@@ -9,6 +9,13 @@ permissions:
   contents: read
 
 jobs:
+  installer:
+    name: Installer
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: tests/install.sh
+
   frontend:
     name: Frontend on panel ${{ matrix.panel }}
     runs-on: ubuntu-24.04

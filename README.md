@@ -95,6 +95,8 @@ sudo bash install.sh --uninstall   # add --panel DIR if it is not /var/www/ptero
 
 This restores the two patched files from the backup, removes every added file and empty folder, rebuilds the frontend and clears the caches. Tested: after uninstall, all 1493 files of a stock 1.15.2 tree are byte-identical to the original.
 
+Changes made to those two files since the install, by a panel update or another add-on, are kept. After a panel update, which replaces both files, run `--uninstall` and install again.
+
 ## Manual install (themed or modified panels)
 
 If `install.sh` says your routes do not look stock, install by hand:
