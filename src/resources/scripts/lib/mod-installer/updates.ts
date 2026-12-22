@@ -51,7 +51,8 @@ const store = {
 
 /**
  * Loaders whose builds also run on the given server software. Plenty of Paper
- * plugins are published to Modrinth as plain spigot or bukkit builds.
+ * plugins are published to Modrinth as plain spigot or bukkit builds, Quilt runs
+ * Fabric mods, and Waterfall is a BungeeCord fork.
  */
 export const compatibleLoaders = (loader: LoaderId): string[] => {
     switch (loader) {
@@ -61,6 +62,10 @@ export const compatibleLoaders = (loader: LoaderId): string[] => {
             return ['paper', 'spigot', 'bukkit'];
         case 'spigot':
             return ['spigot', 'bukkit'];
+        case 'waterfall':
+            return ['waterfall', 'bungeecord'];
+        case 'quilt':
+            return ['quilt', 'fabric'];
         default:
             return [loader];
     }
