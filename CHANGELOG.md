@@ -4,6 +4,7 @@
 
 - Uninstall removes only the add-on's lines from `routes/api-client.php` and `routes.ts`. Before, it put back the copies from install time, which undid panel updates and other add-ons' changes.
 - Update check: Quilt servers also find updates for Fabric mods, and Waterfall servers for BungeeCord plugins.
+- Modpacks: a required mod whose file was deleted from CurseForge is listed with the mods to upload by hand. Before, it was left out without a warning.
 
 ## 1.0.0 - 2026-12-05
 

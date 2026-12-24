@@ -163,6 +163,40 @@ class CurseForgeControllerTest extends ClientApiIntegrationTestCase
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/v1/mods/files') && $r['fileIds'] === [11, 22, 33]);
     }
 
+    public function testPlanListsRequiredModsThatCurseForgeNoLongerHas(): void
+    {
+        $zip = $this->zipWith([
+            'minecraft' => ['version' => '1.20.1', 'modLoaders' => [['id' => 'forge-47.2.0', 'primary' => true]]],
+            'files' => [
+                ['projectID' => 1, 'fileID' => 11, 'required' => true],
+                ['projectID' => 2, 'fileID' => 22, 'required' => true],
+                ['projectID' => 3, 'fileID' => 33, 'required' => true],
+                ['projectID' => 4, 'fileID' => 44, 'required' => false],
+            ],
+        ]);
+        Http::fake([
+            'api.curseforge.com/v1/mods/100/files/200' => Http::response(['data' => $this->packFile()]),
+            // Only the first file still exists; the third mod is gone altogether.
+            'api.curseforge.com/v1/mods/files' => Http::response(['data' => [
+                ['id' => 11, 'modId' => 1, 'fileName' => 'jei.jar', 'downloadUrl' => 'https://edge.forgecdn.net/files/0/11/jei.jar', 'fileLength' => 10, 'gameVersions' => ['1.20.1']],
+            ]]),
+            'api.curseforge.com/v1/mods' => Http::response(['data' => [
+                ['id' => 1, 'name' => 'JEI', 'links' => ['websiteUrl' => 'https://cf/jei']],
+                ['id' => 2, 'name' => 'Old Mod', 'links' => ['websiteUrl' => 'https://cf/old']],
+            ]]),
+            'mediafilez.forgecdn.net/*' => Http::response($zip),
+        ]);
+        [$user, $server] = $this->generateTestAccount();
+
+        $this->actingAs($user)->getJson($this->url($server, '/modpacks/100/files/200'))
+            ->assertOk()
+            ->assertJsonCount(1, 'mods')
+            ->assertJsonCount(2, 'blocked')
+            ->assertJsonPath('blocked.0.name', 'Old Mod (file 22 is no longer on CurseForge)')
+            ->assertJsonPath('blocked.0.url', 'https://cf/old')
+            ->assertJsonPath('blocked.1.name', 'CurseForge project 3 (file 33 is no longer on CurseForge)');
+    }
+
     public function testAFileFromAnotherModIsRefused(): void
     {
         Http::fake(['api.curseforge.com/v1/mods/100/files/200' => Http::response(['data' => $this->packFile(['modId' => 999])])]);

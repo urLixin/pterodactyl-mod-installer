@@ -133,6 +133,20 @@ class CurseForgeClient
             $out['mods'][] = $dl + ['name' => $meta['name']];
         }
 
+        // CurseForge leaves deleted files out of its answer. The pack still needs them, so
+        // they are listed for a manual upload instead of going missing without a word.
+        $found = $files->pluck('id')->all();
+        foreach ($wanted as $f) {
+            if (!in_array($f['fileID'], $found)) {
+                $meta = $names[$f['projectID']] ?? ['name' => "CurseForge project {$f['projectID']}", 'url' => null];
+                $out['blocked'][] = [
+                    'name' => "{$meta['name']} (file {$f['fileID']} is no longer on CurseForge)",
+                    'url' => $meta['url'],
+                    'fileName' => "file {$f['fileID']}",
+                ];
+            }
+        }
+
         return $out;
     }
 

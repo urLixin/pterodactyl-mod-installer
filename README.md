@@ -79,7 +79,7 @@ The key stays on the panel: the browser talks to the panel, and the panel talks 
 1. **Stop the server.** Install is disabled while it runs.
 2. Pick the pack version. The dialog shows the loader and Minecraft version, and warns when the server's Docker image has the wrong Java for it (change it on the **Startup** page).
 3. With **Remove the current mods, config and libraries first** checked (the default), `mods`, `config`, `defaultconfigs`, `kubejs`, `scripts` and `libraries` are deleted first. Worlds are kept. Take a backup if you want to go back.
-4. With a **server pack**, Wings downloads and extracts it. Without one, the installer downloads the pack, copies its `overrides/` (configs, scripts), then downloads every mod. **Blocked mods** (authors who do not allow downloads by other apps) and client-only mods are listed at the end. Upload blocked mods to `/mods` by hand.
+4. With a **server pack**, Wings downloads and extracts it. Without one, the installer downloads the pack, copies its `overrides/` (configs, scripts), then downloads every mod. **Blocked mods** (authors who do not allow downloads by other apps) and client-only mods are listed at the end. Upload blocked mods to `/mods` by hand, and any mod the list says is no longer on CurseForge.
 5. The loader goes in as the egg's server jar (`SERVER_JARFILE`):
    - **Fabric**: the official server launcher.
    - **Forge / NeoForge**: the official installer plus [ServerStarterJar](https://github.com/neoforged/ServerStarterJar), which runs the installer on the first start and then boots the server. The first start takes a minute or two longer.
